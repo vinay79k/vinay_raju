@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Header from '../components/Header';
 import { 
   Search, Calendar, Clock, User, Phone, Mail, MapPin,
   BookOpen, Home, Award, Shield, CheckCircle, XCircle,
@@ -1130,6 +1131,7 @@ const StudentLeaveHistory = () => {
       <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full">
           {/* Header */}
+          <Header/>
           <div className="border-b border-gray-200 p-6 flex justify-between items-center">
             <div>
               <h2 className="text-2xl font-bold text-gray-800">{selectedLeave.purpose}</h2>
