@@ -1,5 +1,6 @@
 import React from "react";
-import Header from '../components/Header';
+import Header from "../components/Header";
+import Footer from "../components/Footer";
 
 const ProfileView = () => {
   const profile = {
@@ -29,58 +30,60 @@ const ProfileView = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex justify-center py-10 px-4">
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg overflow-hidden">
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <Header />
 
-        {/* HEADER */}
-        <Header/>
-        <div className="bg-gradient-to-r from-violet-500 to-violet-700 p-6 flex items-center gap-6">
-          <img
-            src={profile.profilePhoto}
-            className="w-24 h-24 rounded-full border-4 border-white"
-            alt="Profile"
-          />
-          <div className="text-white">
-            <h2 className="text-2xl font-bold">{profile.name}</h2>
-            <p className="text-sm mt-1">Staff ID: {profile.staffId}</p>
-            <span className="inline-block mt-2 px-3 py-1 bg-violet-400 text-xs font-semibold rounded-full">
-              {profile.role}
-            </span>
+      <main className="flex-1 flex justify-center py-10 px-4">
+        <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg overflow-hidden">
+
+          {/* PROFILE HEADER */}
+          <div className="bg-gradient-to-r from-blue-800 to-blue-900 p-6 flex items-center gap-6">
+            <img
+              src={profile.profilePhoto}
+              className="w-24 h-24 rounded-full border-4 border-white"
+              alt="Profile"
+            />
+            <div className="text-white">
+              <h2 className="text-2xl font-bold">{profile.name}</h2>
+              <p className="text-sm mt-1">Staff ID: {profile.staffId}</p>
+              <span className="inline-block mt-2 px-3 py-1 bg-blue-700 text-xs font-semibold rounded-full">
+                {profile.role}
+              </span>
+            </div>
+          </div>
+
+          {/* CONTENT */}
+          <div className="p-6 space-y-8">
+
+            <Section title="Personal Information">
+              <Row label="Full Name" value={profile.name} />
+              <Row label="Date of Birth" value={profile.dob} />
+              <Row label="Blood Group" value={profile.bloodGroup} />
+              <Row label="Contact Number" value={profile.phone} />
+              <Row label="Email" value={profile.email} />
+              <Row label="Aadhaar Number" value={profile.aadhaar} />
+              <Row label="Current Address" value={profile.currentAddress} />
+              <Row label="Permanent Address" value={profile.permanentAddress} />
+            </Section>
+
+            <Section title="Professional Information">
+              <Row label="Experience" value={profile.experience} />
+              <Row label="Subjects Dealt" value={profile.subjects} />
+              <Row label="Classes Dealt" value={profile.classes} />
+            </Section>
+
+            <Section title="Family Information">
+              <Row label="Father Name" value={profile.fatherName} />
+              <Row label="Father Mobile" value={profile.fatherPhone} />
+              <Row label="Mother Name" value={profile.motherName} />
+              <Row label="Mother Mobile" value={profile.motherPhone} />
+            </Section>
+
           </div>
         </div>
+      </main>
 
-        {/* CONTENT */}
-        <div className="p-6 space-y-8">
-
-          {/* PERSONAL INFO */}
-          <Section title="Personal Information">
-            <Row label="Full Name" value={profile.name} />
-            <Row label="Date of Birth" value={profile.dob} />
-            <Row label="Blood Group" value={profile.bloodGroup} />
-            <Row label="Contact Number" value={profile.phone} />
-            <Row label="Email" value={profile.email} />
-            <Row label="Aadhaar Number" value={profile.aadhaar} />
-            <Row label="Current Address" value={profile.currentAddress} />
-            <Row label="Permanent Address" value={profile.permanentAddress} />
-          </Section>
-
-          {/* PROFESSIONAL INFO */}
-          <Section title="Professional Information">
-            <Row label="Experience" value={profile.experience} />
-            <Row label="Subjects Dealt" value={profile.subjects} />
-            <Row label="Classes Dealt" value={profile.classes} />
-          </Section>
-
-          {/* FAMILY INFO */}
-          <Section title="Family Information">
-            <Row label="Father Name" value={profile.fatherName} />
-            <Row label="Father Mobile" value={profile.fatherPhone} />
-            <Row label="Mother Name" value={profile.motherName} />
-            <Row label="Mother Mobile" value={profile.motherPhone} />
-          </Section>
-
-        </div>
-      </div>
+      <Footer />
     </div>
   );
 };
@@ -89,27 +92,23 @@ const ProfileView = () => {
 
 const Section = ({ title, children }) => (
   <div>
-    <h3 className="text-lg font-semibold text-violet-700 border-l-4 border-violet-600 pl-3 mb-4">
+    <h3 className="text-lg font-semibold text-blue-900 border-l-4 border-blue-900 pl-3 mb-4">
       {title}
     </h3>
-
-    <div className="border-2 border-violet-200 rounded-md overflow-hidden">
+    <div className="border-2 border-blue-200 rounded-md overflow-hidden">
       {children}
     </div>
   </div>
 );
 
 const Row = ({ label, value }) => (
-  <div className="grid grid-cols-3 border-b-2 border-violet-100 last:border-b-0">
-
-    <div className="bg-violet-50 px-4 py-3 font-medium text-gray-700 border-r-2 border-violet-100">
+  <div className="grid grid-cols-3 border-b-2 border-blue-100 last:border-b-0">
+    <div className="bg-blue-50 px-4 py-3 font-medium text-gray-700 border-r-2 border-blue-100">
       {label}
     </div>
-
     <div className="col-span-2 px-4 py-3 text-gray-800">
       {value}
     </div>
-
   </div>
 );
 

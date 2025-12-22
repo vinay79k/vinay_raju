@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "../components/Header";
+import Footer from "../components/Footer";
 import {
   FaSearch,
   FaCalendarAlt,
@@ -501,6 +502,7 @@ export default function Attendance() {
               </div>
             </div>
           </div>
+       
 
           {/* Summary Section */}
           {showSummary && (

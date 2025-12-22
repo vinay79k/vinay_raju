@@ -1,3 +1,8 @@
+
+
+
+
+
 import React, { useState, useEffect, useRef } from 'react';
 import Header from '../components/Header';
 
@@ -42,6 +47,25 @@ const COLOR_SCHEME = {
   }
 };
 
+// ✅ Clean mobile number for storage (keep only 10 digits)
+const cleanMobile = (number) => {
+  return number.replace(/\D/g, "").slice(0, 10);
+};
+
+// ✅ Format Aadhar number (XXXX XXXX XXXX)
+const formatAadhar = (number) => {
+  const digitsOnly = number.replace(/\D/g, "").slice(0, 12);
+  if (digitsOnly.length <= 4) return digitsOnly;
+  if (digitsOnly.length <= 8) return `${digitsOnly.slice(0, 4)} ${digitsOnly.slice(4)}`;
+  return `${digitsOnly.slice(0, 4)} ${digitsOnly.slice(4, 8)} ${digitsOnly.slice(8)}`;
+};
+
+// ✅ Validate Aadhar has exactly 12 digits
+const isValidAadhar = (aadhar) => {
+  const digitsOnly = aadhar.replace(/\D/g, "");
+  return digitsOnly.length === 12;
+};
+
 // Mock data with class/section/roll number
 const MOCK_STUDENTS = [
   { 
@@ -52,7 +76,7 @@ const MOCK_STUDENTS = [
     rollNo: '101', 
     photo: null, // Changed to null to allow live capture
     parentName: 'Kannani', 
-    parentMobile: '+91 98765 43210', 
+    parentMobile: cleanMobile('98765 43210'), 
     parentEmail: 'kannani.parent@email.com',
     aadhar: '1234 5678 9012', 
     address: '45 Gandhi Nagar, Main Road\nTrichy, Tamil Nadu - 620001\nIndia',
@@ -60,9 +84,9 @@ const MOCK_STUDENTS = [
     bloodGroup: 'O+', 
     hostelWing: 'North Wing', 
     roomNo: '201',
-    emergencyContact: '+91 98765 43211',
+    emergencyContact: cleanMobile('9876543211'),
     localGuardian: 'Mr. Rajesh Kumar (Uncle)',
-    localGuardianContact: '+91 98765 43212'
+    localGuardianContact: cleanMobile('9876543212')
   },
   { 
     id: 2, 
@@ -72,7 +96,7 @@ const MOCK_STUDENTS = [
     rollNo: '205', 
     photo: null,
     parentName: 'Mrs. Sharma', 
-    parentMobile: '+91 98765 43211', 
+    parentMobile: cleanMobile('9876543210'), 
     parentEmail: 'sharma.parent@email.com',
     aadhar: '2345 6789 0123', 
     address: '456 Park Street, Andheri West\nMumbai, Maharashtra - 400001',
@@ -80,9 +104,9 @@ const MOCK_STUDENTS = [
     bloodGroup: 'A+', 
     hostelWing: 'South Wing', 
     roomNo: '105',
-    emergencyContact: '+91 98765 43213',
+    emergencyContact: cleanMobile('9876543211'),
     localGuardian: 'Mr. Arun Mehta (Cousin)',
-    localGuardianContact: '+91 98765 43214'
+    localGuardianContact: cleanMobile('9876543212')
   },
   { 
     id: 3, 
@@ -92,7 +116,7 @@ const MOCK_STUDENTS = [
     rollNo: '312', 
     photo: null,
     parentName: 'Mr. Patel', 
-    parentMobile: '+91 98765 43212', 
+    parentMobile:  cleanMobile('9876543210'), 
     parentEmail: 'patel.parent@email.com',
     aadhar: '3456 7890 1234', 
     address: '789 Nehru Road, Connaught Place\nNew Delhi - 110001',
@@ -100,9 +124,9 @@ const MOCK_STUDENTS = [
     bloodGroup: 'B+', 
     hostelWing: 'East Wing', 
     roomNo: '308',
-    emergencyContact: '+91 98765 43215',
+    emergencyContact: cleanMobile('9876543211'),
     localGuardian: 'Mr. Sunil Verma (Family Friend)',
-    localGuardianContact: '+91 98765 43216'
+    localGuardianContact: cleanMobile('9876543212')
   },
 ];
 
@@ -128,11 +152,11 @@ const SCHOOL_INFO = {
   name: 'RESIDENTIAL SCHOOL',
   address: '123 Education Road, Knowledge City, Tamil Nadu - 600001',
   phone: '+91 44 1234 5678',
-  emergencyPhone: '+91 98765 43210',
+  emergencyPhone: '+91 9876543210',
   email: 'info@residentialschool.edu.in',
   principal: 'Dr. Ramesh Kumar',
   website: 'www.residentialschool.edu.in',
-  principalPhone: '+91 98765 43212'
+  principalPhone: '+91 9876543212'
 };
 
 // Camera Component - Generic for both student and guardian
@@ -295,13 +319,17 @@ const StudentLeaveRequest = () => {
   const [showOTP, setShowOTP] = useState(false);
   const [generatedOTP, setGeneratedOTP] = useState('');
   
+  // Validation states
+  const [mobileError, setMobileError] = useState('');
+  const [aadharError, setAadharError] = useState('');
+  
   // Guardian management states
   const [guardianList, setGuardianList] = useState([
     {
       id: 1,
       name: 'Kannani',
       relationship: 'Mother',
-      mobile: '+91 98765 43210',
+      mobile: '9876543210',
       email: 'kannani.parent@email.com',
       aadhar: '1234 5678 9012',
       address: '45 Gandhi Nagar, Main Road\nTrichy, Tamil Nadu - 620001',
@@ -311,7 +339,7 @@ const StudentLeaveRequest = () => {
       id: 2,
       name: 'Rajesh Kumar',
       relationship: 'Uncle',
-      mobile: '+91 98765 43212',
+      mobile: '9876543212',
       email: 'rajesh.uncle@email.com',
       aadhar: '9876 5432 1098',
       address: '123 School Hostel Area\nChennai, Tamil Nadu - 600001',
@@ -437,14 +465,62 @@ const StudentLeaveRequest = () => {
     setShowCamera(false);
   };
 
+  // Handle mobile number input with validation
+  const handleMobileChange = (value) => {
+    // Only allow digits and limit to 10
+    const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+    setNewGuardian({...newGuardian, mobile: digitsOnly});
+    
+    // Validate
+    if (digitsOnly.length > 0 && digitsOnly.length !== 10) {
+      setMobileError('Mobile number must be exactly 10 digits');
+    } else {
+      setMobileError('');
+    }
+  };
+
+  // Handle Aadhar number input with validation
+  const handleAadharChange = (value) => {
+    // Format the Aadhar number as user types
+    const formatted = formatAadhar(value);
+    
+    setNewGuardian({...newGuardian, aadhar: formatted});
+    
+    // Validate Aadhar number
+    const digitsOnly = value.replace(/\D/g, "");
+    if (digitsOnly.length > 0 && digitsOnly.length !== 12) {
+      setAadharError('Aadhar number must be exactly 12 digits');
+    } else {
+      setAadharError('');
+    }
+  };
+
   const handleSaveGuardian = () => {
+    // Check if all required fields are filled
     if (!newGuardian.name || !newGuardian.mobile || !newGuardian.aadhar || !newGuardian.address || !newGuardian.relationship) {
       alert('Please fill all required fields');
       return;
     }
 
+    // Validate mobile number has exactly 10 digits
+    if (newGuardian.mobile.length !== 10) {
+      setMobileError('Mobile number must be exactly 10 digits');
+      return;
+    }
+
+    // Validate Aadhar number has exactly 12 digits
+    const aadharDigits = newGuardian.aadhar.replace(/\D/g, "");
+    if (aadharDigits.length !== 12) {
+      setAadharError('Aadhar number must be exactly 12 digits');
+      return;
+    }
+
+    // Format Aadhar for storage
+    const formattedAadhar = `${aadharDigits.slice(0, 4)} ${aadharDigits.slice(4, 8)} ${aadharDigits.slice(8)}`;
+
     const guardianData = {
       ...newGuardian,
+      aadhar: formattedAadhar,
       id: Date.now(),
       type: guardianType
     };
@@ -462,6 +538,8 @@ const StudentLeaveRequest = () => {
       relationship: ''
     });
     setGuardianType('');
+    setMobileError('');
+    setAadharError('');
   };
 
   const handleEditGuardian = () => {
@@ -477,6 +555,8 @@ const StudentLeaveRequest = () => {
     });
     setGuardianType(selectedGuardian.type || '');
     setSelectedGuardian(null);
+    setMobileError('');
+    setAadharError('');
   };
 
   const handleDeleteGuardian = (guardianId) => {
@@ -507,7 +587,7 @@ const StudentLeaveRequest = () => {
     console.log(`📱 OTP sent to ${selectedGuardian.mobile}: ${newOTP}`);
     
     // In a real app, you would send this via SMS API
-    alert(`OTP has been sent to ${selectedGuardian.mobile}. Please ask the guardian for the OTP.`);
+    alert(`OTP has been sent to ${selectedGuardian.mobile}. Please ask the parent for the OTP.`);
     setVerificationStatus('OTP sent to guardian');
   };
 
@@ -518,7 +598,7 @@ const StudentLeaveRequest = () => {
         handleGenerateGatePass();
       }, 500);
     } else {
-      alert('Invalid OTP. Please enter the correct OTP sent to guardian.');
+      alert('Invalid OTP. Please enter the correct OTP sent to parent.');
     }
   };
 
@@ -548,7 +628,7 @@ const StudentLeaveRequest = () => {
       returnTime: returnTime,
       purpose: PURPOSE_OPTIONS.find(p => p.id === purpose)?.label || purpose,
       additionalNotes: notes,
-      issuedBy: 'saranya',
+      issuedBy: 'Saranya',
       issuedTime: timestamp.toLocaleTimeString('en-IN', { hour12: true }),
       issuedDate: timestamp.toLocaleDateString('en-IN'),
       schoolInfo: SCHOOL_INFO,
@@ -867,6 +947,8 @@ Purpose: ${gatePass?.purpose}
                         email: '',
                         relationship: ''
                       });
+                      setMobileError('');
+                      setAadharError('');
                     }}
                     className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all"
                   >
@@ -912,11 +994,22 @@ Purpose: ${gatePass?.purpose}
                       <input
                         type="tel"
                         value={newGuardian.mobile || ''}
-                        onChange={(e) => setNewGuardian({...newGuardian, mobile: e.target.value})}
-                        placeholder="+91 98765 43210"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                        onChange={(e) => handleMobileChange(e.target.value)}
+                        placeholder="Enter 10-digit mobile number"
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all ${
+                          mobileError ? 'border-red-500' : 'border-gray-300'
+                        }`}
                         required
                       />
+                      {mobileError && (
+                        <div className="mt-1 flex items-center space-x-1">
+                          <AlertCircle className="w-4 h-4" style={{ color: COLOR_SCHEME.status.error }} />
+                          <span className="text-xs" style={{ color: COLOR_SCHEME.status.error }}>{mobileError}</span>
+                        </div>
+                      )}
+                      <div className="mt-1 text-xs text-gray-500">
+                        {newGuardian.mobile.length}/10 digits entered
+                      </div>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
@@ -933,11 +1026,22 @@ Purpose: ${gatePass?.purpose}
                       <input
                         type="text"
                         value={newGuardian.aadhar || ''}
-                        onChange={(e) => setNewGuardian({...newGuardian, aadhar: e.target.value.replace(/\D/g, '').slice(0, 12)})}
-                        placeholder="1234 5678 9012"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                        onChange={(e) => handleAadharChange(e.target.value)}
+                        placeholder="Enter 12-digit Aadhar"
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all ${
+                          aadharError ? 'border-red-500' : 'border-gray-300'
+                        }`}
                         required
                       />
+                      {aadharError && (
+                        <div className="mt-1 flex items-center space-x-1">
+                          <AlertCircle className="w-4 h-4" style={{ color: COLOR_SCHEME.status.error }} />
+                          <span className="text-xs" style={{ color: COLOR_SCHEME.status.error }}>{aadharError}</span>
+                        </div>
+                      )}
+                      <div className="mt-1 text-xs text-gray-500">
+                        {newGuardian.aadhar.replace(/\D/g, "").length}/12 digits entered
+                      </div>
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Address *</label>
@@ -964,6 +1068,8 @@ Purpose: ${gatePass?.purpose}
                           email: '',
                           relationship: ''
                         });
+                        setMobileError('');
+                        setAadharError('');
                       }}
                       className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all"
                     >
@@ -971,24 +1077,56 @@ Purpose: ${gatePass?.purpose}
                     </button>
                     <button
                       onClick={handleSaveGuardian}
-                      disabled={!newGuardian.name || !newGuardian.mobile || !newGuardian.aadhar || !newGuardian.address || !newGuardian.relationship}
+                      disabled={
+                        !newGuardian.name || 
+                        !newGuardian.relationship || 
+                        !newGuardian.mobile || 
+                        !newGuardian.aadhar || 
+                        !newGuardian.address ||
+                        newGuardian.mobile.length !== 10 ||
+                        newGuardian.aadhar.replace(/\D/g, "").length !== 12
+                      }
                       className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                        newGuardian.name && newGuardian.mobile && newGuardian.aadhar && newGuardian.address && newGuardian.relationship
+                        newGuardian.name && 
+                        newGuardian.relationship && 
+                        newGuardian.mobile && 
+                        newGuardian.aadhar && 
+                        newGuardian.address &&
+                        newGuardian.mobile.length === 10 &&
+                        newGuardian.aadhar.replace(/\D/g, "").length === 12
                           ? 'text-white hover:shadow-md'
                           : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                       }`}
                       style={{ 
-                        backgroundColor: newGuardian.name && newGuardian.mobile && newGuardian.aadhar && newGuardian.address && newGuardian.relationship 
+                        backgroundColor: newGuardian.name && 
+                        newGuardian.relationship && 
+                        newGuardian.mobile && 
+                        newGuardian.aadhar && 
+                        newGuardian.address &&
+                        newGuardian.mobile.length === 10 &&
+                        newGuardian.aadhar.replace(/\D/g, "").length === 12
                           ? COLOR_SCHEME.secondary.main 
                           : undefined 
                       }}
                       onMouseEnter={(e) => {
-                        if (newGuardian.name && newGuardian.mobile && newGuardian.aadhar && newGuardian.address && newGuardian.relationship) {
+                        if (newGuardian.name && 
+                            newGuardian.relationship && 
+                            newGuardian.mobile && 
+                            newGuardian.aadhar && 
+                            newGuardian.address &&
+                            newGuardian.mobile.length === 10 &&
+                            newGuardian.aadhar.replace(/\D/g, "").length === 12) {
                           e.target.style.backgroundColor = COLOR_SCHEME.secondary.dark;
                         }
                       }}
                       onMouseLeave={(e) => {
-                        if (newGuardian.name && newGuardian.mobile && newGuardian.aadhar && newGuardian.address && newGuardian.relationship) {
+                        if (newGuardian.name && 
+                            newGuardian.relationship && 
+                            newGuardian.mobile && 
+                            newGuardian.aadhar && 
+                            newGuardian.address &&
+                            newGuardian.mobile.length === 10 &&
+                            newGuardian.aadhar.replace(/\D/g, "").length === 12) {
                           e.target.style.backgroundColor = COLOR_SCHEME.secondary.main;
                         }
                       }}
@@ -1000,31 +1138,7 @@ Purpose: ${gatePass?.purpose}
               </div>
             )}
 
-            {/* Existing Guardians Dropdown - Show when no guardian type is selected and we have guardians */}
-            {!guardianType && guardianList.length > 0 && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Select Existing Guardian</label>
-                <div className="relative">
-                  <select
-                    value={selectedGuardian?.id || ''}
-                    onChange={(e) => {
-                      const guardian = guardianList.find(g => g.id === parseInt(e.target.value));
-                      setSelectedGuardian(guardian || null);
-                    }}
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all appearance-none"
-                  >
-                    <option value="">Select an existing guardian...</option>
-                    {guardianList.map((guardian) => (
-                      <option key={guardian.id} value={guardian.id}>
-                        {guardian.name} ({guardian.relationship})
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-3 top-3 w-5 h-5 text-gray-400 pointer-events-none" />
-                </div>
-              </div>
-            )}
-
+            
             {/* Display selected guardian details */}
             {selectedGuardian && (
               <div className="mt-4 p-4 border border-gray-300 rounded-lg bg-white">
@@ -1058,6 +1172,9 @@ Purpose: ${gatePass?.purpose}
                     <div>
                       <span className="text-gray-600">Mobile:</span>
                       <span className="font-medium ml-2">{selectedGuardian.mobile}</span>
+                      <div className="text-xs text-green-600 mt-1">
+                        ✓ Valid 10-digit mobile
+                      </div>
                     </div>
                     <div>
                       <span className="text-gray-600">Email:</span>
@@ -1066,6 +1183,9 @@ Purpose: ${gatePass?.purpose}
                     <div>
                       <span className="text-gray-600">Aadhar:</span>
                       <span className="font-medium ml-2">{selectedGuardian.aadhar}</span>
+                      <div className="text-xs text-green-600 mt-1">
+                        ✓ Valid 12-digit Aadhar
+                      </div>
                     </div>
                     <div className="col-span-2">
                       <span className="text-gray-600">Address:</span>
@@ -1137,7 +1257,7 @@ Purpose: ${gatePass?.purpose}
             {/* Leave Details */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Departure Date *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Start Date *</label>
                 <input
                   type="date"
                   value={departureDate}
@@ -1147,7 +1267,7 @@ Purpose: ${gatePass?.purpose}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Departure Time *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Start Time *</label>
                 <input
                   type="time"
                   value={departureTime}
@@ -1157,7 +1277,7 @@ Purpose: ${gatePass?.purpose}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Return Date *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">End Date *</label>
                 <input
                   type="date"
                   value={returnDate}
@@ -1168,7 +1288,7 @@ Purpose: ${gatePass?.purpose}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Return Time *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">End Time *</label>
                 <input
                   type="time"
                   value={returnTime}
@@ -1238,24 +1358,61 @@ Purpose: ${gatePass?.purpose}
           </button>
           <button
             onClick={() => setStep(3)}
-            disabled={!selectedGuardian || !guardianPhoto || !studentPhoto || !departureDate || !departureTime || !returnDate || !returnTime || !purpose}
+            disabled={
+              !selectedGuardian || 
+              !guardianPhoto || 
+              !studentPhoto || 
+              !departureDate || 
+              !departureTime || 
+              !returnDate || 
+              !returnTime || 
+              !purpose
+            }
             className={`px-6 py-2.5 rounded-lg font-medium transition-all ${
-              selectedGuardian && guardianPhoto && studentPhoto && departureDate && departureTime && returnDate && returnTime && purpose
+              selectedGuardian && 
+              guardianPhoto && 
+              studentPhoto && 
+              departureDate && 
+              departureTime && 
+              returnDate && 
+              returnTime && 
+              purpose
                 ? 'text-white hover:shadow-lg'
                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'
             }`}
             style={{ 
-              backgroundColor: selectedGuardian && guardianPhoto && studentPhoto && departureDate && departureTime && returnDate && returnTime && purpose 
+              backgroundColor: selectedGuardian && 
+              guardianPhoto && 
+              studentPhoto && 
+              departureDate && 
+              departureTime && 
+              returnDate && 
+              returnTime && 
+              purpose
                 ? COLOR_SCHEME.primary.main 
                 : undefined 
             }}
             onMouseEnter={(e) => {
-              if (selectedGuardian && guardianPhoto && studentPhoto && departureDate && departureTime && returnDate && returnTime && purpose) {
+              if (selectedGuardian && 
+                  guardianPhoto && 
+                  studentPhoto && 
+                  departureDate && 
+                  departureTime && 
+                  returnDate && 
+                  returnTime && 
+                  purpose) {
                 e.target.style.backgroundColor = COLOR_SCHEME.primary.dark;
               }
             }}
             onMouseLeave={(e) => {
-              if (selectedGuardian && guardianPhoto && studentPhoto && departureDate && departureTime && returnDate && returnTime && purpose) {
+              if (selectedGuardian && 
+                  guardianPhoto && 
+                  studentPhoto && 
+                  departureDate && 
+                  departureTime && 
+                  returnDate && 
+                  returnTime && 
+                  purpose) {
                 e.target.style.backgroundColor = COLOR_SCHEME.primary.main;
               }
             }}
@@ -1276,7 +1433,7 @@ Purpose: ${gatePass?.purpose}
               <CheckCircle className="w-8 h-8" style={{ color: COLOR_SCHEME.primary.main }} />
             </div>
             <h2 className="text-xl font-bold text-gray-800 mb-2">OTP Verification</h2>
-            <p className="text-gray-600">OTP will be sent to guardian's mobile number only</p>
+            <p className="text-gray-600">OTP will be sent to parent mobile number only</p>
           </div>
 
           <div className="rounded-lg p-4 mb-6" style={{ backgroundColor: `${COLOR_SCHEME.primary.main}10` }}>
@@ -1320,7 +1477,7 @@ Purpose: ${gatePass?.purpose}
                 }
               }}
             >
-              {otpSent ? 'OTP Sent to Parent' : 'Send OTP to Guardian'}
+              {otpSent ? 'OTP Sent to Parent' : 'Send OTP to parent'}
             </button>
             
             {otpSent && (
@@ -1379,7 +1536,7 @@ Purpose: ${gatePass?.purpose}
                   )}
                   
                   <p className="text-xs text-gray-500 mt-2 text-center">
-                    OTP has been sent to guardian's mobile. Ask the guardian for the OTP to verify.
+                    OTP has been sent to Parents mobile. Ask the guardian for the OTP to verify.
                   </p>
                 </div>
               </div>
@@ -1631,20 +1788,7 @@ Purpose: ${gatePass?.purpose}
             )}
           </div>
 
-          {/* Local Contact */}
-          <div className="mb-6 p-3 rounded-lg border border-gray-200 bg-gray-50">
-            <h4 className="font-bold text-gray-800 mb-2 text-sm">Local Contact</h4>
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              <div>
-                <div className="text-gray-600">Local Guardian:</div>
-                <div className="font-semibold text-gray-800">{gatePass.localGuardian}</div>
-              </div>
-              <div>
-                <div className="text-gray-600">Contact:</div>
-                <div className="font-semibold text-gray-800">{gatePass.localGuardianContact}</div>
-              </div>
-            </div>
-          </div>
+        
 
           {/* Identification Section with QR Code */}
           <div className="mb-6 p-4 border rounded-lg" style={{ 
@@ -1862,6 +2006,8 @@ Purpose: ${gatePass?.purpose}
               email: '',
               relationship: ''
             });
+            setMobileError('');
+            setAadharError('');
           }}
           className="px-6 py-3 text-white rounded-lg hover:shadow-md font-medium transition-all"
           style={{ backgroundColor: COLOR_SCHEME.primary.main }}

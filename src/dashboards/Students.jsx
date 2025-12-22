@@ -179,7 +179,8 @@ export default function Students() {
     daysschoolarhostel: "schoolar"
   });
 
-  // ================= SAVE TO LOCAL STORAGE =================
+  // ================= 
+  // TO LOCAL STORAGE =================
   useEffect(() => {
     localStorage.setItem("studentManagementData", JSON.stringify(studentsData));
   }, [studentsData]);

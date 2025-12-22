@@ -29,9 +29,8 @@ const Header = () => {
             {/* SCHOOL NAME */}
             <div>
               <h1 className="text-2xl font-bold tracking-wide">
-                NLVRGSRV
-              </h1>
-              <p className="text-sm text-blue-200">
+                NLVRGSRV School              </h1>
+              <p className="text-sm text-blue-00">
                 School Management System
               </p>
             </div>
