@@ -1,8 +1,3 @@
-
-
-
-
-
 import React, { useState, useEffect, useRef } from 'react';
 import Header from '../components/Header';
 
@@ -66,6 +61,9 @@ const isValidAadhar = (aadhar) => {
   return digitsOnly.length === 12;
 };
 
+// Default mobile number for all students and guardians
+const DEFAULT_MOBILE_NUMBER = '9603969896';
+
 // Mock data with class/section/roll number
 const MOCK_STUDENTS = [
   { 
@@ -76,7 +74,7 @@ const MOCK_STUDENTS = [
     rollNo: '101', 
     photo: null, // Changed to null to allow live capture
     parentName: 'Kannani', 
-    parentMobile: cleanMobile('98765 43210'), 
+    parentMobile: cleanMobile(DEFAULT_MOBILE_NUMBER), 
     parentEmail: 'kannani.parent@email.com',
     aadhar: '1234 5678 9012', 
     address: '45 Gandhi Nagar, Main Road\nTrichy, Tamil Nadu - 620001\nIndia',
@@ -84,9 +82,9 @@ const MOCK_STUDENTS = [
     bloodGroup: 'O+', 
     hostelWing: 'North Wing', 
     roomNo: '201',
-    emergencyContact: cleanMobile('9876543211'),
+    emergencyContact: cleanMobile(DEFAULT_MOBILE_NUMBER),
     localGuardian: 'Mr. Rajesh Kumar (Uncle)',
-    localGuardianContact: cleanMobile('9876543212')
+    localGuardianContact: cleanMobile(DEFAULT_MOBILE_NUMBER)
   },
   { 
     id: 2, 
@@ -96,7 +94,7 @@ const MOCK_STUDENTS = [
     rollNo: '205', 
     photo: null,
     parentName: 'Mrs. Sharma', 
-    parentMobile: cleanMobile('9876543210'), 
+    parentMobile: cleanMobile(DEFAULT_MOBILE_NUMBER), 
     parentEmail: 'sharma.parent@email.com',
     aadhar: '2345 6789 0123', 
     address: '456 Park Street, Andheri West\nMumbai, Maharashtra - 400001',
@@ -104,9 +102,9 @@ const MOCK_STUDENTS = [
     bloodGroup: 'A+', 
     hostelWing: 'South Wing', 
     roomNo: '105',
-    emergencyContact: cleanMobile('9876543211'),
+    emergencyContact: cleanMobile(DEFAULT_MOBILE_NUMBER),
     localGuardian: 'Mr. Arun Mehta (Cousin)',
-    localGuardianContact: cleanMobile('9876543212')
+    localGuardianContact: cleanMobile(DEFAULT_MOBILE_NUMBER)
   },
   { 
     id: 3, 
@@ -116,7 +114,7 @@ const MOCK_STUDENTS = [
     rollNo: '312', 
     photo: null,
     parentName: 'Mr. Patel', 
-    parentMobile:  cleanMobile('9876543210'), 
+    parentMobile: cleanMobile(DEFAULT_MOBILE_NUMBER), 
     parentEmail: 'patel.parent@email.com',
     aadhar: '3456 7890 1234', 
     address: '789 Nehru Road, Connaught Place\nNew Delhi - 110001',
@@ -124,9 +122,9 @@ const MOCK_STUDENTS = [
     bloodGroup: 'B+', 
     hostelWing: 'East Wing', 
     roomNo: '308',
-    emergencyContact: cleanMobile('9876543211'),
+    emergencyContact: cleanMobile(DEFAULT_MOBILE_NUMBER),
     localGuardian: 'Mr. Sunil Verma (Family Friend)',
-    localGuardianContact: cleanMobile('9876543212')
+    localGuardianContact: cleanMobile(DEFAULT_MOBILE_NUMBER)
   },
 ];
 
@@ -329,7 +327,7 @@ const StudentLeaveRequest = () => {
       id: 1,
       name: 'Kannani',
       relationship: 'Mother',
-      mobile: '9876543210',
+      mobile: DEFAULT_MOBILE_NUMBER,
       email: 'kannani.parent@email.com',
       aadhar: '1234 5678 9012',
       address: '45 Gandhi Nagar, Main Road\nTrichy, Tamil Nadu - 620001',
@@ -339,7 +337,7 @@ const StudentLeaveRequest = () => {
       id: 2,
       name: 'Rajesh Kumar',
       relationship: 'Uncle',
-      mobile: '9876543212',
+      mobile: DEFAULT_MOBILE_NUMBER,
       email: 'rajesh.uncle@email.com',
       aadhar: '9876 5432 1098',
       address: '123 School Hostel Area\nChennai, Tamil Nadu - 600001',
@@ -351,7 +349,7 @@ const StudentLeaveRequest = () => {
   // New guardian form state
   const [newGuardian, setNewGuardian] = useState({
     name: '',
-    mobile: '',
+    mobile: DEFAULT_MOBILE_NUMBER, // Set default mobile number
     aadhar: '',
     address: '',
     email: '',
@@ -528,10 +526,10 @@ const StudentLeaveRequest = () => {
     setGuardianList(prev => [...prev, guardianData]);
     setSelectedGuardian(guardianData);
     
-    // Reset form
+    // Reset form with default mobile
     setNewGuardian({
       name: '',
-      mobile: '',
+      mobile: DEFAULT_MOBILE_NUMBER,
       aadhar: '',
       address: '',
       email: '',
@@ -761,6 +759,10 @@ Purpose: ${gatePass?.purpose}
                           <span className="text-sm text-gray-600">Class {student.class} - {student.section}</span>
                           <span className="text-sm text-gray-500">Roll No: {student.rollNo}</span>
                         </div>
+                        <div className="flex items-center space-x-2 mt-2">
+                          <Phone className="w-3 h-3 text-gray-400" />
+                          <span className="text-xs text-gray-500">{student.parentMobile}</span>
+                        </div>
                       </div>
                       {selectedStudent?.id === student.id && (
                         <CheckCircle className="w-5 h-5" style={{ color: COLOR_SCHEME.secondary.main }} />
@@ -858,6 +860,10 @@ Purpose: ${gatePass?.purpose}
                         <span className="text-sm font-medium ml-1">{selectedStudent.bloodGroup}</span>
                       </div>
                     </div>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <Phone className="w-3 h-3 text-gray-400" />
+                      <span className="text-sm text-gray-600">Emergency Contact: {selectedStudent.emergencyContact}</span>
+                    </div>
                   </div>
                 </div>
                 <div className="mt-3 flex space-x-2">
@@ -941,7 +947,7 @@ Purpose: ${gatePass?.purpose}
                       setGuardianType('');
                       setNewGuardian({
                         name: '',
-                        mobile: '',
+                        mobile: DEFAULT_MOBILE_NUMBER,
                         aadhar: '',
                         address: '',
                         email: '',
@@ -993,7 +999,7 @@ Purpose: ${gatePass?.purpose}
                       <label className="block text-sm font-medium text-gray-700 mb-1">Mobile Number *</label>
                       <input
                         type="tel"
-                        value={newGuardian.mobile || ''}
+                        value={newGuardian.mobile || DEFAULT_MOBILE_NUMBER}
                         onChange={(e) => handleMobileChange(e.target.value)}
                         placeholder="Enter 10-digit mobile number"
                         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all ${
@@ -1062,7 +1068,7 @@ Purpose: ${gatePass?.purpose}
                         setGuardianType('');
                         setNewGuardian({
                           name: '',
-                          mobile: '',
+                          mobile: DEFAULT_MOBILE_NUMBER,
                           aadhar: '',
                           address: '',
                           email: '',
@@ -2000,7 +2006,7 @@ Purpose: ${gatePass?.purpose}
             setGuardianType('');
             setNewGuardian({
               name: '',
-              mobile: '',
+              mobile: DEFAULT_MOBILE_NUMBER,
               aadhar: '',
               address: '',
               email: '',
